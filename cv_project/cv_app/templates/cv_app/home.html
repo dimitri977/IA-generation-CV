@@ -1,0 +1,137 @@
+{% extends 'cv_app/base.html' %}
+
+{% block title %}Accueil - CV Generation AI{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    Créez votre CV professionnel avec l'IA
+                </h1>
+                <p class="lead mb-4">
+                    Notre assistant intelligent vous guide étape par étape pour créer un CV 
+                    personnalisé et professionnel en quelques minutes. Disponible en plusieurs 
+                    langues, y compris les langues camerounaises.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'chat' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-chat-dots me-2"></i> Commencer
+                        </a>
+                        <a href="{% url 'history' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-clock-history me-2"></i> Mes CV
+                        </a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-person-plus me-2"></i> Créer un compte
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Connexion
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center mt-5 mt-lg-0">
+                <div class="hero-illustration">
+                    <i class="bi bi-file-earmark-person display-1 text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="features-section py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Fonctionnalités</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-chat-dots text-primary display-4"></i>
+                        </div>
+                        <h5 class="card-title">Chat Intelligent</h5>
+                        <p class="card-text">
+                            Dialoguez naturellement avec notre IA qui vous pose les bonnes 
+                            questions pour créer votre CV parfait.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-mic text-primary display-4"></i>
+                        </div>
+                        <h5 class="card-title">Entrée Vocale</h5>
+                        <p class="card-text">
+                            Parlez directement à l'IA grâce à la reconnaissance vocale. 
+                            Idéal pour une saisie rapide et naturelle.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-translate text-primary display-4"></i>
+                        </div>
+                        <h5 class="card-title">Multi-Langues</h5>
+                        <p class="card-text">
+                            Créez votre CV en français, anglais, espagnol et même en 
+                            langues camerounaises (Ewondo, Douala...).
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-palette text-primary display-4"></i>
+                        </div>
+                        <h5 class="card-title">Styles Variés</h5>
+                        <p class="card-text">
+                            Choisissez parmi plusieurs styles: moderne, corporate, 
+                            étudiant, académique ou créatif.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-file-pdf text-primary display-4"></i>
+                        </div>
+                        <h5 class="card-title">Export PDF</h5>
+                        <p class="card-text">
+                            Téléchargez votre CV au format PDF, prêt à être envoyé 
+                            aux recruteurs ou imprimé.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-clock-history text-primary display-4"></i>
+                        </div>
+                        <h5 class="card-title">Historique</h5>
+                        <p class="card-text">
+                            Retrouvez tous vos CV précédents et conversations 
+                            sauvegardées dans votre espace personnel.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

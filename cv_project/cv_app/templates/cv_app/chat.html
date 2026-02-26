@@ -1,0 +1,280 @@
+{% extends 'cv_app/base.html' %}
+{% load static %}
+
+{% block title %}Chat - CV Generation AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        height: calc(100vh - 200px);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem;
+        background: #f8f9fa;
+    }
+    
+    .message {
+        max-width: 80%;
+        margin-bottom: 1rem;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .message-user {
+        margin-left: auto;
+    }
+    
+    .message-user .message-content {
+        background: #0d6efd;
+        color: white;
+        border-radius: 1rem 1rem 0 1rem;
+    }
+    
+    .message-assistant .message-content {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 1rem 1rem 1rem 0;
+    }
+    
+    .message-content {
+        padding: 0.75rem 1rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .typing-indicator {
+        display: none;
+        padding: 1rem;
+    }
+    
+    .typing-indicator.active {
+        display: block;
+    }
+    
+    .typing-dots {
+        display: flex;
+        gap: 4px;
+    }
+    
+    .typing-dots span {
+        width: 8px;
+        height: 8px;
+        background: #6c757d;
+        border-radius: 50%;
+        animation: bounce 1.4s infinite;
+    }
+    
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    
+    @keyframes bounce {
+        0%, 60%, 100% { transform: translateY(0); }
+        30% { transform: translateY(-8px); }
+    }
+    
+    .chat-input-container {
+        background: white;
+        border-top: 1px solid #dee2e6;
+        padding: 1rem;
+    }
+    
+    .quick-prompts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .quick-prompt-btn {
+        font-size: 0.875rem;
+    }
+    
+    .recording {
+        animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    
+    .sidebar-conversations {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-chat-left-text me-2"></i>Conversations</span>
+                    <a href="{% url 'new_conversation' %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus"></i>
+                    </a>
+                </div>
+                <div class="card-body p-0 sidebar-conversations">
+                    <div class="list-group list-group-flush">
+                        {% for conv in conversations %}
+                        <a href="{% url 'chat_detail' conv.id %}" 
+                           class="list-group-item list-group-item-action {% if conv.id == conversation.id %}active{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-truncate" style="max-width: 120px;">{{ conv.title }}</small>
+                                {% if conv.is_completed %}
+                                <span class="badge bg-success"><i class="bi bi-check"></i></span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ conv.created_at|date:"d/m/Y" }}</small>
+                        </a>
+                        {% empty %}
+                        <div class="list-group-item text-muted text-center">
+                            Aucune conversation
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Added real-time CV preview container -->
+            <div id="cv-preview-container"></div>
+
+            <!-- CV Generation Options -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>Générer CV
+                </div>
+                <div class="card-body">
+                    <form id="cv-form">
+                        <div class="mb-3">
+                            <label class="form-label">Style</label>
+                            <select name="style" class="form-select form-select-sm">
+                                <option value="random">🎲 Style Aléatoire</option>
+                                <option value="moderne">Moderne</option>
+                                <option value="corporate">Corporate</option>
+                                <option value="etudiant">Étudiant</option>
+                                <option value="academique">Académique</option>
+                                <option value="creatif">Créatif</option>
+                            </select>
+                            <small class="text-muted">Le style aléatoire génère un CV unique à chaque fois</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Langue</label>
+                            <select name="language" class="form-select form-select-sm">
+                                <option value="fr">Français</option>
+                                <option value="en">English</option>
+                                <option value="es">Español</option>
+                                <option value="de">Deutsch</option>
+                                <option value="ewondo">Ewondo</option>
+                                <option value="duala">Douala</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100" id="generate-cv-btn">
+                            <i class="bi bi-download me-2"></i>Générer PDF
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chat Area -->
+        <div class="col-md-9 col-lg-10">
+            <div class="card shadow-sm chat-container">
+                <!-- Chat Header -->
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-chat-dots me-2"></i>{{ conversation.title }}
+                    </h5>
+                    <span class="badge bg-{{ conversation.is_completed|yesno:'success,primary' }}">
+                        {{ conversation.is_completed|yesno:'Terminé,En cours' }}
+                    </span>
+                </div>
+                
+                <!-- Messages -->
+                <div class="chat-messages" id="chat-messages">
+                    {% for message in messages %}
+                    <div class="message message-{{ message.role }}">
+                        <div class="message-content">
+                            {{ message.content|linebreaks }}
+                        </div>
+                        <small class="text-muted">
+                            {{ message.created_at|time:"H:i" }}
+                            {% if message.is_voice_input %}
+                            <i class="bi bi-mic ms-1" title="Message vocal"></i>
+                            {% endif %}
+                        </small>
+                    </div>
+                    {% endfor %}
+                    
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator" id="typing-indicator">
+                        <div class="message message-assistant">
+                            <div class="message-content">
+                                <div class="typing-dots">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Input Area -->
+                <div class="chat-input-container">
+                    <!-- Quick Prompts -->
+                    <div class="quick-prompts">
+                        <button class="btn btn-outline-primary btn-sm quick-prompt-btn" data-prompt="Créer un CV étudiant">
+                            <i class="bi bi-mortarboard me-1"></i>CV Étudiant
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm quick-prompt-btn" data-prompt="Créer un CV professionnel">
+                            <i class="bi bi-briefcase me-1"></i>CV Pro
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm quick-prompt-btn" data-prompt="Ajouter une expérience professionnelle">
+                            <i class="bi bi-plus-circle me-1"></i>Expérience
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm quick-prompt-btn" data-prompt="Ajouter une formation">
+                            <i class="bi bi-book me-1"></i>Formation
+                        </button>
+                    </div>
+                    
+                    <!-- Message Input -->
+                    <form id="chat-form" class="d-flex gap-2">
+                        <input type="hidden" id="conversation-id" value="{{ conversation.id }}">
+                        <input type="hidden" id="is-voice" value="false">
+                        
+                        <button type="button" class="btn btn-outline-secondary" id="mic-btn" title="Entrée vocale">
+                            <i class="bi bi-mic"></i>
+                        </button>
+                        
+                        <input type="text" 
+                               id="message-input" 
+                               class="form-control" 
+                               placeholder="Tapez votre message ou utilisez le microphone..."
+                               autocomplete="off">
+                        
+                        <button type="submit" class="btn btn-primary" id="send-btn">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'cv_app/js/chat.js' %}"></script>
+{% endblock %}

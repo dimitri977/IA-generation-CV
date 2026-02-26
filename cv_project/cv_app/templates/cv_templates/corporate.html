@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV - {{ full_name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Calibri', 'Arial', sans-serif;
+            color: #0f172a;
+            line-height: 1.6;
+            font-size: 11pt;
+        }
+
+        .container {
+            max-width: 210mm;
+            height: 297mm;
+            margin: 0 auto;
+            padding: 0;
+            display: flex;
+            background: white;
+        }
+
+        .sidebar {
+            width: 25%;
+            background: #0f172a;
+            color: white;
+            padding: 40px 20px;
+        }
+
+        .main {
+            width: 75%;
+            padding: 40px 30px;
+        }
+
+        header {
+            margin-bottom: 25px;
+            border-bottom: 3px solid #0ea5e9;
+            padding-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 28pt;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 5px;
+        }
+
+        .job-title {
+            font-size: 14pt;
+            color: #0ea5e9;
+            font-weight: 600;
+        }
+
+        .sidebar h2 {
+            font-size: 12pt;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .sidebar-item {
+            margin-bottom: 8px;
+            font-size: 10pt;
+            line-height: 1.5;
+        }
+
+        section {
+            margin-bottom: 18px;
+        }
+
+        h2 {
+            font-size: 13pt;
+            font-weight: 700;
+            color: white;
+            background: #334155;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .entry {
+            margin-bottom: 12px;
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .entry-title {
+            font-weight: 700;
+            font-size: 11pt;
+        }
+
+        .entry-company {
+            color: #0ea5e9;
+            font-weight: 600;
+            font-size: 10pt;
+        }
+
+        .entry-date {
+            font-size: 10pt;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .entry-description {
+            font-size: 10pt;
+            color: #334155;
+            margin-top: 3px;
+        }
+
+        .skill-chip {
+            background: #cbd5e1;
+            color: #0f172a;
+            padding: 3px 8px;
+            border-radius: 2px;
+            font-size: 9pt;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 4px;
+            margin-right: 4px;
+        }
+
+        .objective-box {
+            background: #f1f5f9;
+            border-left: 4px solid #0ea5e9;
+            padding: 12px;
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #334155;
+            margin-bottom: 20px;
+        }
+
+        .contact-list {
+            font-size: 9pt;
+            line-height: 1.7;
+        }
+
+        @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h1 style="font-size: 18pt; color: white; margin-bottom: 10px;">{{ full_name }}</h1>
+
+            <!-- Contact -->
+            <h2>CONTACT</h2>
+            <div class="contact-list">
+                {% if email %}<div>{{ email }}</div>{% endif %}
+                {% if telephone %}<div>{{ telephone }}</div>{% endif %}
+                {% if adresse %}<div>{{ adresse }}</div>{% endif %}
+                {% if linkedin %}<div>{{ linkedin }}</div>{% endif %}
+            </div>
+
+            <!-- Competences -->
+            {% if competences %}
+            <h2>COMPÉTENCES</h2>
+            {% if competences|length > 0 %}
+                {% for category, skills in competences.items %}
+                    <div style="margin-bottom: 10px;">
+                        <strong style="font-size: 10pt;">{{ category }}</strong><br>
+                        {% for skill in skills %}
+                            <div class="skill-chip">{{ skill }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% endif %}
+
+            <!-- Langues -->
+            {% if langues %}
+            <h2>LANGUES</h2>
+            {% for lang in langues %}
+                <div class="sidebar-item">
+                    <strong>{% if lang.langue %}{{ lang.langue }}{% else %}{{ lang }}{% endif %}</strong><br>
+                    {% if lang.niveau %}<small>{{ lang.niveau }}</small>{% endif %}
+                </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="main">
+            <header>
+                <h1>{{ full_name }}</h1>
+                {% if titre_professionnel %}
+                    <div class="job-title">{{ titre_professionnel }}</div>
+                {% endif %}
+            </header>
+
+            {% if objectif %}
+            <section>
+                <div class="objective-box">
+                    <strong>PROFIL PROFESSIONNEL</strong><br><br>
+                    {{ objectif }}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if experiences %}
+            <section>
+                <h2>EXPÉRIENCE</h2>
+                {% for exp in experiences %}
+                    <div class="entry">
+                        <div class="entry-title">{{ exp.poste }}</div>
+                        <div class="entry-company">{{ exp.entreprise }}</div>
+                        <div class="entry-date">{{ exp.dates }}</div>
+                        {% if exp.description %}
+                            <div class="entry-description">{{ exp.description }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            {% if formations %}
+            <section>
+                <h2>FORMATION</h2>
+                {% for form in formations %}
+                    <div class="entry">
+                        <div class="entry-title">{{ form.diplome }}</div>
+                        <div class="entry-company">{{ form.etablissement }}</div>
+                        <div class="entry-date">{{ form.annee }}</div>
+                    </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            {% if projets %}
+            <section>
+                <h2>PROJETS</h2>
+                {% for proj in projets %}
+                    <div class="entry">
+                        <div class="entry-title">{{ proj.nom }}</div>
+                        {% if proj.description %}
+                            <div class="entry-description">{{ proj.description }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
